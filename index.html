@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111111">
+<title>ÓRBITA · Treino Vergencial Anaglífico — Sistema Olhar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111111; --panel:#1a1a1a; --panel2:#202020; --line:#2c2c2c;
+  --lime:#b8f04a; --orange:#f5a623; --ink:#f2f2ef; --mut:#9a9a92;
+  --red:#ff2b2b; --cyan:#2bf0f0; --r:18px;
+  --display:'Barlow Condensed',sans-serif; --body:'Barlow',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden;
+  padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px)}
+.scr.on{display:flex}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+
+/* ---------- header ---------- */
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex:none}
+.hdr .logo{width:40px;height:40px;flex:none}
+.hdr h1{font-family:var(--display);font-weight:900;font-size:30px;letter-spacing:.02em;line-height:1}
+.hdr h1 em{font-style:normal;color:var(--lime)}
+.hdr .sub{font-size:12px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.chip.ok{color:var(--lime);border-color:#3a4a22}
+.chip.warn{color:var(--orange);border-color:#4a3a1a}
+.chip svg{width:14px;height:14px}
+
+/* ---------- home cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:1fr;max-width:760px;width:100%;margin:0 auto}
+@media(min-width:720px){.cards{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 18px;
+  cursor:pointer;text-align:left;color:var(--ink);font-family:var(--body);transition:transform .12s,border-color .12s;
+  display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel2)}
+.card .ic svg{width:26px;height:26px}
+.card h2{font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.02em;line-height:1}
+.card .tag{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.card p{font-size:13.5px;color:var(--mut);line-height:1.45}
+.card.bo .tag,.card.bo .ic svg{color:var(--lime)}
+.card.bi .tag,.card.bi .ic svg{color:var(--orange)}
+.card.st .tag,.card.st .ic svg{color:var(--cyan)}
+.homefoot{max-width:760px;width:100%;margin:16px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:12.5px;color:var(--mut);line-height:1.5;max-width:760px;margin:14px auto 0}
+
+/* ---------- buttons ---------- */
+.btn{font-family:var(--display);font-weight:900;font-size:19px;letter-spacing:.04em;text-transform:uppercase;
+  border:none;border-radius:var(--r);padding:15px 22px;cursor:pointer;color:#111;background:var(--lime);
+  transition:transform .1s,opacity .12s;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn.orange{background:var(--orange)}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.big{font-size:23px;padding:18px 26px;min-height:62px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn svg{width:20px;height:20px}
+
+/* ---------- calibration ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;max-width:760px;width:100%;margin:0 auto 14px}
+.panel h3{font-family:var(--display);font-weight:900;font-size:21px;letter-spacing:.03em;margin-bottom:4px}
+.panel .hint{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.field label{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:6px}
+input[type=number]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;
+  padding:11px 13px;font-size:17px;font-family:var(--body);font-weight:600;width:110px}
+input[type=number]:focus{outline:2px solid var(--lime)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+  background:var(--lime);margin-top:-11px;border:3px solid #111}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--lime);border:3px solid #111}
+.cardproxy{height:120px;border-radius:10px;background:linear-gradient(135deg,#2b2b2b,#1c1c1c);
+  border:1px dashed #555;position:relative;margin:8px 0 4px}
+.cardproxy::after{content:"CARTÃO 85,6 mm";position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--display);font-weight:900;font-size:18px;letter-spacing:.14em;color:#666}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:none;background:transparent;color:var(--mut);font-family:var(--body);font-weight:700;font-size:14px;
+  padding:8px 16px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--lime);color:#111}
+.seg button:focus-visible{outline:2px solid var(--lime)}
+.preview{height:96px;border-radius:12px;background:#000;border:1px solid var(--line);position:relative;overflow:hidden;margin-top:10px}
+.preview canvas{width:100%;height:100%;display:block}
+.kv{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.kv div b{font-family:var(--display);font-weight:900;font-size:22px;color:var(--lime)}
+.kv div span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}
+
+/* ---------- training ---------- */
+#scr-train{padding:0}
+.hud{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;pointer-events:none}
+.hud .box{background:rgba(17,17,17,.82);border:1px solid var(--line);border-radius:14px;padding:8px 14px;pointer-events:auto}
+.hud .demand{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;color:var(--lime)}
+.hud .demand small{font-size:14px;color:var(--mut);letter-spacing:.08em;margin-left:4px}
+.hud .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.hud .sentinel{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.hud .dot{width:12px;height:12px;border-radius:50%}
+.hud .dot.r{background:var(--red)}.hud .dot.c{background:var(--cyan)}
+#btn-exit{pointer-events:auto}
+canvas#field{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;touch-action:none}
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;justify-content:center;align-items:center;
+  padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);flex-wrap:wrap}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;text-align:center;
+  background:rgba(17,17,17,.9);border:1px solid var(--line);border-radius:var(--r);padding:26px 30px;max-width:520px;width:calc(100% - 48px)}
+.msg h2{font-family:var(--display);font-weight:900;font-size:32px;letter-spacing:.03em;margin-bottom:8px}
+.msg p{font-size:14.5px;color:var(--mut);line-height:1.55;margin-bottom:16px}
+.msg .accent{color:var(--lime)}
+.hide{display:none!important}
+
+/* ---------- results ---------- */
+.res-grid{display:grid;gap:14px;grid-template-columns:1fr;max-width:760px;width:100%;margin:0 auto}
+@media(min-width:640px){.res-grid.two{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);font-weight:600}
+td.big{font-family:var(--display);font-weight:900;font-size:24px;color:var(--lime)}
+.footbar{display:flex;gap:10px;justify-content:center;margin:16px auto 0;max-width:760px;width:100%;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section class="scr on" id="scr-home">
+  <div class="hdr">
+    <svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="11" fill="#b8f04a"/>
+      <ellipse cx="24" cy="24" rx="21" ry="8" stroke="#f5a623" stroke-width="3" transform="rotate(-18 24 24)"/>
+      <circle cx="40" cy="13" r="2.6" fill="#f5a623"/>
+    </svg>
+    <div>
+      <h1>ÓRBITA <em>·</em> Treino Vergencial</h1>
+      <div class="sub">Sistema Olhar — Anáglifo Vermelho/Ciano</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="chip warn" id="chip-calib">
+      <svg viewBox="0 0 256 256" fill="currentColor"><path d="M232 128A104 104 0 1 1 128 24a104.2 104.2 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Zm-88-40a40 40 0 1 0 40 40 40 40 0 0 0-40-40Zm0 64a24 24 0 1 1 24-24 24 24 0 0 1-24 24Z"/></svg>
+      Calibrar antes de treinar
+    </span>
+  </div>
+
+  <div class="scroll">
+    <div class="cards">
+      <button class="card bo" id="card-bo">
+        <span class="ic"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M213.7 122.3l-56-56a8 8 0 0 0-11.4 11.4L188.7 120H136a8 8 0 0 0 0 16h52.7l-42.4 42.3a8 8 0 1 0 11.4 11.4l56-56a8 8 0 0 0 0-11.4ZM120 120H67.3l42.4-42.3a8 8 0 1 0-11.4-11.4l-56 56a8 8 0 0 0 0 11.4l56 56a8 8 0 0 0 11.4-11.4L67.3 136H120a8 8 0 0 0 0-16Z" transform="rotate(180 128 128)"/></svg></span>
+        <span class="tag">Base Temporal · BO</span>
+        <h2>Convergência</h2>
+        <p>Fusão planetária com demanda crescente. Registra ruptura e recuperação em dioptrias prismáticas — 3 ciclos.</p>
+      </button>
+      <button class="card bi" id="card-bi">
+        <span class="ic"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M120 128a8 8 0 0 1-8 8H67.3l18.4 18.3a8 8 0 0 1-11.4 11.4l-32-32a8 8 0 0 1 0-11.4l32-32a8 8 0 0 1 11.4 11.4L67.3 120H112a8 8 0 0 1 8 8Zm93.7-5.7l-32-32a8 8 0 0 0-11.4 11.4l18.4 18.3H144a8 8 0 0 0 0 16h44.7l-18.4 18.3a8 8 0 0 0 11.4 11.4l32-32a8 8 0 0 0 0-11.4Z"/></svg></span>
+        <span class="tag">Base Nasal · BI</span>
+        <h2>Divergência</h2>
+        <p>Relaxamento vergencial com demanda BI progressiva. Mesmo protocolo de ruptura e recuperação — 3 ciclos.</p>
+      </button>
+      <button class="card st" id="card-st">
+        <span class="ic"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128 24a104 104 0 1 0 104 104A104.2 104.2 0 0 0 128 24Zm0 192a88 88 0 1 1 88-88 88.1 88.1 0 0 1-88 88Zm48-88a48 48 0 1 1-48-48 48 48 0 0 1 48 48Zm-16 0a32 32 0 1 0-32 32 32 32 0 0 0 32-32Z"/></svg></span>
+        <span class="tag">Limiar · Escada 2/1</span>
+        <h2>Estereopsia</h2>
+        <p>Quatro planetas, um flutua à frente. Escada adaptativa até o limiar em segundos de arco.</p>
+      </button>
+    </div>
+
+    <div class="homefoot">
+      <button class="btn ghost" id="btn-calib">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M56 88V40a8 8 0 0 1 16 0v48a8 8 0 0 1-16 0Zm8 24a28 28 0 0 0-8 54.8V216a8 8 0 0 0 16 0v-49.2A28 28 0 0 0 64 112Zm0 40a12 12 0 1 1 12-12 12 12 0 0 1-12 12Zm64-24a28 28 0 0 0-8 54.8V216a8 8 0 0 0 16 0v-33.2a28 28 0 0 0-8-54.8Zm0 40a12 12 0 1 1 12-12 12 12 0 0 1-12 12Zm8-64V40a8 8 0 0 0-16 0v64a8 8 0 0 0 16 0Zm56 8a28 28 0 0 0-8 54.8V216a8 8 0 0 0 16 0v-49.2a28 28 0 0 0-8-54.8Zm0 40a12 12 0 1 1 12-12 12 12 0 0 1-12 12Zm8-64V40a8 8 0 0 0-16 0v48a8 8 0 0 0 16 0Z"/></svg>
+        Calibração
+      </button>
+      <button class="btn ghost" id="btn-swap-home">Óculos: vermelho no <b id="lbl-redeye" style="margin-left:6px;color:var(--lime)">OE</b></button>
+    </div>
+
+    <p class="note">Use óculos anáglifo vermelho/ciano. O campo de treino é preto puro com canais R/C; as estrelas brancas ao redor são vistas pelos dois olhos e funcionam como trava de fusão periférica. As sentinelas ★ vermelha e ★ ciano monitoram supressão: se uma delas sumir, houve supressão do olho correspondente. Os valores em Δ e segundos de arco dependem da calibração — faça antes da primeira sessão.</p>
+  </div>
+</section>
+
+<!-- ============ CALIBRATION ============ -->
+<section class="scr" id="scr-calib">
+  <div class="hdr">
+    <h1>Calibração</h1>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="btn-calib-back">Voltar</button>
+  </div>
+  <div class="scroll">
+    <div class="panel">
+      <h3>1 · Escala do monitor</h3>
+      <p class="hint">Encoste um cartão padrão (crédito/débito, 85,6 mm de largura) na tela e ajuste o retângulo até coincidir com a largura real do cartão.</p>
+      <div class="cardproxy" id="cardproxy" style="width:300px"></div>
+      <input type="range" id="rng-card" min="140" max="620" step="1" value="300" aria-label="Largura do cartão em pixels">
+      <div class="kv"><div><b id="kv-ppcm">35,0</b><span>px por cm</span></div></div>
+    </div>
+
+    <div class="panel">
+      <h3>2 · Distância de trabalho</h3>
+      <p class="hint">Distância entre os olhos do paciente e a tela, em centímetros. Toda a conversão para Δ e arcsec usa este valor.</p>
+      <div class="row">
+        <div class="field"><label>Distância (cm)</label><input type="number" id="inp-dist" min="20" max="300" step="5" value="40"></div>
+        <div class="kv" style="margin-top:0">
+          <div><b id="kv-maxprism">—</b><span>Δ máx. exibível</span></div>
+          <div><b id="kv-minarc">—</b><span>arcsec mín. confiável</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>3 · Óculos e balanço de canais</h3>
+      <p class="hint">Informe em qual olho está o filtro vermelho e equalize o brilho dos canais até que, com os óculos, os dois discos abaixo pareçam ter a mesma intensidade.</p>
+      <div class="row">
+        <div class="field">
+          <label>Filtro vermelho</label>
+          <div class="seg" id="seg-redeye">
+            <button data-v="OE" class="on">OE (esquerdo)</button>
+            <button data-v="OD">OD (direito)</button>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1;min-width:200px"><label>Brilho vermelho</label><input type="range" id="rng-gr" min="30" max="100" value="90"></div>
+        <div class="field" style="flex:1;min-width:200px"><label>Brilho ciano</label><input type="range" id="rng-gc" min="30" max="100" value="85"></div>
+      </div>
+      <div class="preview"><canvas id="cv-prev"></canvas></div>
+    </div>
+
+    <div class="footbar">
+      <button class="btn big" id="btn-calib-save">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M229.7 77.7l-128 128a8.1 8.1 0 0 1-11.4 0l-56-56a8.1 8.1 0 0 1 11.4-11.4L96 188.7 218.3 66.3a8.1 8.1 0 0 1 11.4 11.4Z"/></svg>
+        Salvar calibração
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRAINING ============ -->
+<section class="scr" id="scr-train">
+  <canvas id="field"></canvas>
+  <div class="hud">
+    <div class="box">
+      <div class="lbl" id="hud-mode">CONVERGÊNCIA · BO</div>
+      <div class="demand"><span id="hud-val">0,0</span><small id="hud-unit">Δ</small></div>
+    </div>
+    <div class="box"><div class="lbl">Ciclo</div>
+      <div class="demand" style="font-size:24px;color:var(--ink)"><span id="hud-cycle">1</span><small>/3</small></div></div>
+    <div class="spacer"></div>
+    <div class="box sentinel"><span class="dot r"></span><span class="dot c"></span> Veja as duas sentinelas</div>
+    <button class="btn ghost" id="btn-exit" style="min-height:44px;padding:10px 16px;font-size:15px">Sair</button>
+  </div>
+
+  <div class="msg" id="msg">
+    <h2 id="msg-title">Pronto?</h2>
+    <p id="msg-body">…</p>
+    <button class="btn big" id="btn-msg">Começar</button>
+  </div>
+
+  <div class="dock hide" id="dock-verg">
+    <button class="btn ghost" id="btn-speed">Velocidade: <b id="lbl-speed" style="margin-left:6px;color:var(--lime)">1,0 Δ/s</b></button>
+    <button class="btn orange big hide" id="btn-broke">Dobrou — vejo 2</button>
+    <button class="btn big hide" id="btn-fused">Fundiu — vejo 1</button>
+  </div>
+
+  <div class="dock hide" id="dock-st">
+    <span class="chip" id="chip-trial">Tente: toque no planeta que flutua à frente</span>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="scr" id="scr-res">
+  <div class="hdr"><h1 id="res-title">Resultados</h1><div class="spacer"></div>
+    <span class="chip ok" id="res-chip">Sessão concluída</span></div>
+  <div class="scroll">
+    <div class="res-grid" id="res-body"></div>
+    <p class="note" id="res-note"></p>
+    <div class="footbar">
+      <button class="btn ghost" id="btn-copy">Copiar resumo</button>
+      <button class="btn orange" id="btn-again">Repetir módulo</button>
+      <button class="btn" id="btn-home">Início</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   ÓRBITA — Treino vergencial e estereopsia anaglífico
+   Sistema Olhar · single-file · vanilla JS
+   Convenções ópticas:
+   - Demanda vergencial em dioptrias prismáticas: Δ = separação(cm) / distância(m)
+   - Disparidade estéreo em arcsec: η = separação(cm)/distância(cm) × 206265
+   - Convergência (BO): disparidade cruzada → imagem do OE desloca p/ direita,
+     OD p/ esquerda. Divergência (BI): o inverso.
+   ============================================================ */
+
+var CARD_CM = 8.56;               // largura de cartão ISO/IEC 7810 ID-1
+var ARCSEC_PER_RAD = 206264.806;
+var LADDER = [800,600,400,300,200,140,100,70,50,35,25,20]; // arcsec
+var MIN_SUBPX = 0.22;             // separação mínima renderizável com confiança
+var MAX_CYCLES = 3;
+var MAX_TRIALS = 40;
+var REVERSALS_STOP = 6;
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- estado ---------- */
+var cal = { ppcm: 300/CARD_CM, dist: 40, redEye: 'OE', gr: 0.90, gc: 0.85 };
+var mode = null;              // 'BO' | 'BI' | 'ST'
+var running = false;
+var lastT = 0;
+
+var vg = null;                // estado vergencial
+var st = null;                // estado estéreo
+var stars = [];               // trava de fusão binocular (branca)
+var comets = [];
+var W = 0, H = 0, DPR = 1;
+
+/* ---------- persistência (tolerante a ambientes sem localStorage) ---------- */
+function loadCal(){
+  try{
+    var raw = localStorage.getItem('orbita-calib');
+    if(raw){ var o = JSON.parse(raw); if(o && o.ppcm > 5){ cal = o; return true; } }
+  }catch(e){}
+  return false;
+}
+function saveCal(){ try{ localStorage.setItem('orbita-calib', JSON.stringify(cal)); }catch(e){} }
+function saveSession(s){
+  try{
+    var h = JSON.parse(localStorage.getItem('orbita-hist') || '[]');
+    h.push(s); if(h.length > 60) h = h.slice(-60);
+    localStorage.setItem('orbita-hist', JSON.stringify(h));
+  }catch(e){}
+}
+
+/* ---------- conversões ---------- */
+function prismToPx(d){ return d * (cal.dist/100) * cal.ppcm; }        // Δ → px de separação total
+function pxToPrism(px){ return px / ((cal.dist/100) * cal.ppcm); }
+function arcsecToPx(a){ return (a / ARCSEC_PER_RAD) * cal.dist * cal.ppcm; }
+function pxToArcsec(px){ return px / (cal.dist * cal.ppcm) * ARCSEC_PER_RAD; }
+function fmt(n,d){ return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+/* ---------- áudio (canon iPad: criado/resumido apenas em clique) ---------- */
+var AC = null;
+function audioInit(){
+  if(!AC){
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if(Ctor) AC = new Ctor();
+  }
+  if(AC && AC.state === 'suspended') AC.resume();
+}
+function beep(f, dur, type, vol){
+  if(!AC) return;
+  try{
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol || 0.18, AC.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (dur || 0.15));
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + (dur || 0.15) + 0.02);
+  }catch(e){}
+}
+function sfxOk(){ beep(660,0.09,'sine'); beep(990,0.14,'sine'); }
+function sfxErr(){ beep(180,0.22,'square',0.10); }
+function sfxStep(){ beep(440,0.05,'triangle',0.08); }
+
+/* ---------- PRNG determinístico p/ texturas ---------- */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- navegação ---------- */
+function show(id){
+  var scrs = document.querySelectorAll('.scr');
+  for(var i=0;i<scrs.length;i++) scrs[i].classList.remove('on');
+  $(id).classList.add('on');
+}
+
+/* ============================================================
+   CANVAS / RENDER
+   ============================================================ */
+var cv = $('field'), cx = cv.getContext('2d');
+
+function resize(){
+  var r = cv.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(1, Math.round(r.width));
+  H = Math.max(1, Math.round(r.height));
+  cv.width = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  makeStars();
+  if(st) layoutStereo();
+}
+window.addEventListener('resize', function(){ requestAnimationFrame(resize); });
+window.addEventListener('orientationchange', function(){ requestAnimationFrame(resize); });
+
+function makeStars(){
+  stars = [];
+  var n = Math.round(W*H/9000);
+  var rnd = mulberry32(20260713);
+  for(var i=0;i<n;i++){
+    stars.push({ x: rnd()*W, y: rnd()*H, r: 0.5 + rnd()*1.3,
+                 a: 0.25 + rnd()*0.5, ph: rnd()*Math.PI*2, sp: 0.4 + rnd()*0.8 });
+  }
+  comets = [];
+  for(var j=0;j<3;j++){
+    comets.push({ x: rnd()*W, y: rnd()*H*0.5, vx: 18+rnd()*22, vy: 8+rnd()*10, len: 40+rnd()*30, a: 0.14+rnd()*0.1 });
+  }
+}
+
+function colR(a){ return 'rgba(255,0,0,' + (a*cal.gr).toFixed(3) + ')'; }
+function colC(a){ return 'rgba(0,255,255,' + (a*cal.gc).toFixed(3) + ')'; }
+
+/* deslocamentos por canal: BO = cruzada (OE→direita), BI = não-cruzada */
+function channelShifts(sepPx, kind){
+  var left  = (kind === 'BO') ?  sepPx/2 : -sepPx/2;
+  var right = -left;
+  if(cal.redEye === 'OE') return { red:left,  cyan:right };
+  return { red:right, cyan:left };
+}
+
+/* planeta em um único canal (textura via variação de alfa; composição 'lighter') */
+function drawPlanet(x, y, r, colFn, seed, rot, ring){
+  var rnd = mulberry32(seed);
+  var g = cx.createRadialGradient(x - r*0.35, y - r*0.35, r*0.12, x, y, r);
+  g.addColorStop(0, colFn(1.0));
+  g.addColorStop(0.75, colFn(0.62));
+  g.addColorStop(1, colFn(0.30));
+  cx.fillStyle = g;
+  cx.beginPath(); cx.arc(x, y, r, 0, Math.PI*2); cx.fill();
+  /* crateras / manchas orbitando devagar */
+  cx.save();
+  cx.beginPath(); cx.arc(x, y, r*0.96, 0, Math.PI*2); cx.clip();
+  for(var i=0;i<5;i++){
+    var ang = rnd()*Math.PI*2 + rot;
+    var rr = r * (0.3 + rnd()*0.55);
+    var px = x + Math.cos(ang)*rr, py = y + Math.sin(ang)*rr*0.8;
+    cx.fillStyle = colFn(0.22 + rnd()*0.18);
+    cx.beginPath(); cx.arc(px, py, r*(0.10 + rnd()*0.14), 0, Math.PI*2); cx.fill();
+  }
+  cx.restore();
+  if(ring){
+    cx.strokeStyle = colFn(0.55); cx.lineWidth = Math.max(2, r*0.09);
+    cx.beginPath(); cx.ellipse(x, y, r*1.55, r*0.44, -0.35, 0, Math.PI*2); cx.stroke();
+  }
+}
+
+function drawStarGlyph(x, y, s, style){
+  cx.fillStyle = style;
+  cx.beginPath();
+  for(var i=0;i<10;i++){
+    var rr = (i%2===0) ? s : s*0.42;
+    var a = -Math.PI/2 + i*Math.PI/5;
+    var px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr;
+    if(i===0) cx.moveTo(px,py); else cx.lineTo(px,py);
+  }
+  cx.closePath(); cx.fill();
+}
+
+function drawScene(t){
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  cx.globalCompositeOperation = 'source-over';
+  cx.fillStyle = '#000';
+  cx.fillRect(0,0,W,H);
+
+  /* trava de fusão binocular: estrelas brancas + moldura */
+  var i, s;
+  for(i=0;i<stars.length;i++){
+    s = stars[i];
+    var tw = s.a * (0.7 + 0.3*Math.sin(t*0.001*s.sp + s.ph));
+    cx.fillStyle = 'rgba(255,255,255,' + tw.toFixed(3) + ')';
+    cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI*2); cx.fill();
+  }
+  for(i=0;i<comets.length;i++){
+    var c = comets[i];
+    c.x += c.vx * 0.016; c.y += c.vy * 0.016;
+    if(c.x > W + c.len){ c.x = -c.len; c.y = Math.random()*H*0.6; }
+    var lg = cx.createLinearGradient(c.x - c.len, c.y - c.len*0.4, c.x, c.y);
+    lg.addColorStop(0,'rgba(255,255,255,0)');
+    lg.addColorStop(1,'rgba(255,255,255,'+c.a.toFixed(3)+')');
+    cx.strokeStyle = lg; cx.lineWidth = 1.6;
+    cx.beginPath(); cx.moveTo(c.x - c.len, c.y - c.len*0.4); cx.lineTo(c.x, c.y); cx.stroke();
+  }
+  cx.strokeStyle = 'rgba(255,255,255,0.16)';
+  cx.lineWidth = 2;
+  cx.strokeRect(14, 76, W-28, H-176);
+
+  /* canais anaglíficos */
+  cx.globalCompositeOperation = 'lighter';
+
+  /* sentinelas anti-supressão: monoculares por construção */
+  drawStarGlyph(44, 106, 11, colR(0.95));
+  drawStarGlyph(W-44, 106, 11, colC(0.95));
+
+  if(mode === 'ST' && st) drawStereo(t);
+  else if(vg) drawVergence(t);
+
+  cx.globalCompositeOperation = 'source-over';
+}
+
+/* ============================================================
+   MÓDULO VERGENCIAL (BO / BI)
+   ============================================================ */
+function startVergence(kind){
+  mode = kind;
+  vg = {
+    kind: kind, phase: 'idle',      // idle → up → down → rest → done
+    demand: 0, speed: 1.0,
+    cycle: 1, cycles: [],           // {brk, rec, capped}
+    maxD: maxDisplayablePrism(),
+    rot: 0
+  };
+  st = null;
+  $('hud-mode').textContent = (kind==='BO') ? 'CONVERGÊNCIA · BO' : 'DIVERGÊNCIA · BI';
+  $('hud-unit').textContent = 'Δ';
+  $('hud-cycle').textContent = '1';
+  $('dock-st').classList.add('hide');
+  $('dock-verg').classList.remove('hide');
+  setVergButtons();
+  show('scr-train');
+  requestAnimationFrame(resize);
+  showMsg('Ciclo 1 de 3',
+    (kind==='BO'
+      ? 'Mantenha o planeta único e nítido. A demanda de convergência sobe sozinha. Ao aproximar, ele tende a parecer menor e mais perto (SILO). Quando duplicar de vez, toque em “Dobrou”.'
+      : 'Mantenha o planeta único enquanto a demanda de divergência sobe. Quando duplicar de vez, toque em “Dobrou”.'),
+    'Iniciar ciclo');
+}
+
+function maxDisplayablePrism(){
+  var usable = Math.max(100, W*0.72);
+  return Math.max(4, Math.floor(pxToPrism(usable)*10)/10);
+}
+
+function setVergButtons(){
+  $('btn-broke').classList.toggle('hide', !(vg && vg.phase==='up'));
+  $('btn-fused').classList.toggle('hide', !(vg && vg.phase==='down'));
+}
+
+function vergTick(dt){
+  if(!vg) return;
+  vg.rot += dt*0.12;
+  if(vg.phase === 'up'){
+    vg.demand += vg.speed * dt;
+    if(vg.demand >= vg.maxD){
+      vg.demand = vg.maxD;
+      recordBreak(true);            // atingiu o teto sem diplopia
+    }
+  }else if(vg.phase === 'down'){
+    vg.demand -= vg.speed * dt;
+    if(vg.demand <= 0){ vg.demand = 0; recordRecovery(true); }
+  }
+  $('hud-val').textContent = fmt(vg.demand,1);
+}
+
+function recordBreak(capped){
+  if(!vg || vg.phase !== 'up') return;
+  vg.current = { brk: vg.demand, capped: !!capped };
+  vg.phase = 'down';
+  setVergButtons();
+  if(capped){ sfxOk(); flashHUD(); } else sfxErr();
+}
+function recordRecovery(zero){
+  if(!vg || vg.phase !== 'down') return;
+  vg.current.rec = vg.demand;
+  vg.current.zero = !!zero;
+  vg.cycles.push(vg.current);
+  sfxOk();
+  if(vg.cycle >= MAX_CYCLES){
+    vg.phase = 'done';
+    finishVergence();
+  }else{
+    vg.cycle++;
+    vg.phase = 'rest';
+    vg.demand = 0;
+    $('hud-cycle').textContent = String(vg.cycle);
+    setVergButtons();
+    showMsg('Ciclo ' + vg.cycle + ' de 3', 'Descanse alguns segundos, pisque, e continue quando estiver pronto.', 'Iniciar ciclo');
+  }
+}
+function flashHUD(){ /* feedback discreto quando bate o teto do monitor */ }
+
+function drawVergence(t){
+  var sep = prismToPx(vg.demand);
+  var sh = channelShifts(sep, vg.kind);
+  var cxp = W/2, cyp = H/2 + 6;
+  var r = Math.min(W,H)*0.11;
+  drawPlanet(cxp + sh.red,  cyp, r, colR, 777, vg.rot, true);
+  drawPlanet(cxp + sh.cyan, cyp, r, colC, 777, vg.rot, true);
+  /* satélite orbitando — alvo acomodativo dinâmico, mesma disparidade */
+  var oa = t*0.0009;
+  var ox = Math.cos(oa)*r*2.1, oy = Math.sin(oa)*r*0.75;
+  drawPlanet(cxp + sh.red + ox,  cyp + oy, r*0.22, colR, 313, -vg.rot*2, false);
+  drawPlanet(cxp + sh.cyan + ox, cyp + oy, r*0.22, colC, 313, -vg.rot*2, false);
+}
+
+function finishVergence(){
+  running = false;
+  var c = vg.cycles, n = c.length;
+  var mb = 0, mr = 0, i, anyCap = false;
+  for(i=0;i<n;i++){ mb += c[i].brk; mr += c[i].rec; if(c[i].capped) anyCap = true; }
+  mb/=n; mr/=n;
+  var kindLbl = (vg.kind==='BO') ? 'Convergência (BO)' : 'Divergência (BI)';
+  var rows = '';
+  for(i=0;i<n;i++){
+    rows += '<tr><td>Ciclo '+(i+1)+'</td><td class="big">'+fmt(c[i].brk,1)+(c[i].capped?'+':'')+'Δ</td><td class="big" style="color:var(--orange)">'+fmt(c[i].rec,1)+'Δ</td></tr>';
+  }
+  $('res-title').textContent = kindLbl;
+  $('res-body').innerHTML =
+    '<div class="panel" style="margin:0"><h3>Ruptura / Recuperação por ciclo</h3>' +
+    '<table><thead><tr><th></th><th>Ruptura</th><th>Recuperação</th></tr></thead><tbody>'+rows+
+    '<tr><td><b>Média</b></td><td class="big">'+fmt(mb,1)+(anyCap?'+':'')+'Δ</td><td class="big" style="color:var(--orange)">'+fmt(mr,1)+'Δ</td></tr>'+
+    '</tbody></table></div>';
+  $('res-note').textContent = 'Distância '+cal.dist+' cm · filtro vermelho no '+cal.redEye+' · velocidade '+fmt(vg.speed,1)+' Δ/s. Valores marcados com “+” atingiram o limite físico do monitor ('+fmt(vg.maxD,1)+'Δ) sem diplopia. Interpretação clínica é sua — o app não aplica normas.';
+  var summary = 'ÓRBITA · '+kindLbl+' · '+new Date().toLocaleString('pt-BR')+
+    '\nDistância: '+cal.dist+' cm | Filtro vermelho: '+cal.redEye+' | Velocidade: '+fmt(vg.speed,1)+' Δ/s';
+  for(i=0;i<n;i++) summary += '\nCiclo '+(i+1)+': ruptura '+fmt(c[i].brk,1)+(c[i].capped?'+':'')+'Δ / recuperação '+fmt(c[i].rec,1)+'Δ';
+  summary += '\nMédia: ruptura '+fmt(mb,1)+(anyCap?'+':'')+'Δ / recuperação '+fmt(mr,1)+'Δ';
+  lastSummary = summary;
+  saveSession({ t: Date.now(), mode: vg.kind, brk: +mb.toFixed(1), rec: +mr.toFixed(1), capped: anyCap });
+  show('scr-res');
+}
+
+/* ============================================================
+   MÓDULO ESTEREOPSIA — escada 2-corretas-desce / 1-erro-sobe
+   ============================================================ */
+function startStereo(){
+  mode = 'ST';
+  vg = null;
+  var feasible = [];
+  for(var i=0;i<LADDER.length;i++) if(arcsecToPx(LADDER[i]) >= MIN_SUBPX) feasible.push(LADDER[i]);
+  if(feasible.length < 3) feasible = LADDER.slice(0,4);
+  st = {
+    ladder: feasible, li: 0, streak: 0,
+    trial: 0, hits: 0, dir: 0, reversals: [],
+    anchors: [], target: 0, seeds: [], rot: 0,
+    locked: false, done: false, flash: null
+  };
+  $('hud-mode').textContent = 'ESTEREOPSIA · LIMIAR';
+  $('hud-unit').textContent = '″';
+  $('hud-cycle').textContent = '1';
+  $('dock-verg').classList.add('hide');
+  $('dock-st').classList.remove('hide');
+  show('scr-train');
+  requestAnimationFrame(resize);
+  showMsg('Estereopsia', 'Quatro planetas vão aparecer. Um deles flutua À FRENTE dos outros. Toque nele. A dificuldade se ajusta sozinha até encontrar o limiar.', 'Começar');
+}
+
+function layoutStereo(){
+  if(!st) return;
+  var mx = W/2, my = H/2 + 6;
+  var dx = Math.min(W,H)*0.22;
+  st.anchors = [ {x:mx-dx, y:my-dx*0.8}, {x:mx+dx, y:my-dx*0.8},
+                 {x:mx-dx, y:my+dx*0.8}, {x:mx+dx, y:my+dx*0.8} ];
+  st.pr = Math.min(W,H)*0.085;
+}
+
+function newTrial(){
+  st.trial++;
+  st.target = Math.floor(Math.random()*4);
+  st.seeds = [];
+  for(var i=0;i<4;i++) st.seeds.push(1000 + Math.floor(Math.random()*90000));
+  st.locked = false;
+  $('hud-cycle').textContent = String(st.trial);
+  $('hud-val').textContent = fmt(st.ladder[st.li],0);
+  $('chip-trial').textContent = 'Tentativa '+st.trial+' · toque no planeta que flutua à frente';
+}
+
+function stereoAnswer(idx){
+  if(!st || st.locked || st.done) return;
+  st.locked = true;
+  var correct = (idx === st.target);
+  st.flash = { i: idx, ok: correct, t: performance.now() };
+  var lvl = st.ladder[st.li];
+  if(correct){
+    st.hits++; sfxOk();
+    st.streak++;
+    if(st.streak >= 2){
+      st.streak = 0;
+      if(st.li < st.ladder.length-1){
+        if(st.dir === 1) st.reversals.push(lvl);
+        st.dir = -1; st.li++;
+      }
+    }
+  }else{
+    sfxErr();
+    st.streak = 0;
+    if(st.li > 0){
+      if(st.dir === -1) st.reversals.push(lvl);
+      st.dir = 1; st.li--;
+    }else{
+      st.reversals.push(lvl);
+    }
+  }
+  var stop = (st.reversals.length >= REVERSALS_STOP) || (st.trial >= MAX_TRIALS);
+  setTimeout(function(){
+    if(stop){ finishStereo(); } else { newTrial(); }
+  }, 620);
+}
+
+function drawStereo(t){
+  if(!st.anchors.length) layoutStereo();
+  st.rot += 0.002;
+  var sep = arcsecToPx(st.ladder[st.li]);
+  var sh = channelShifts(sep, 'BO');   // alvo com disparidade cruzada → flutua à frente
+  for(var i=0;i<4;i++){
+    var a = st.anchors[i];
+    var isT = (i === st.target);
+    var ox = isT ? sh.red : 0, oc = isT ? sh.cyan : 0;
+    var ring = (st.seeds[i] % 3 === 0);
+    drawPlanet(a.x + ox, a.y, st.pr, colR, st.seeds[i], st.rot, ring);
+    drawPlanet(a.x + oc, a.y, st.pr, colC, st.seeds[i], st.rot, ring);
+    if(st.flash && st.flash.i === i){
+      var age = t - st.flash.t;
+      if(age < 550){
+        cx.globalCompositeOperation = 'source-over';
+        cx.strokeStyle = st.flash.ok ? 'rgba(184,240,74,'+(1-age/550)+')' : 'rgba(245,166,35,'+(1-age/550)+')';
+        cx.lineWidth = 4;
+        cx.beginPath(); cx.arc(a.x, a.y, st.pr*1.35, 0, Math.PI*2); cx.stroke();
+        cx.globalCompositeOperation = 'lighter';
+      }
+    }
+  }
+}
+
+function finishStereo(){
+  st.done = true; running = false;
+  var thr = null;
+  if(st.reversals.length >= 4){
+    var last = st.reversals.slice(-4), s = 0;
+    for(var i=0;i<last.length;i++) s += last[i];
+    thr = s/last.length;
+  }else if(st.reversals.length){
+    var s2 = 0; for(var j=0;j<st.reversals.length;j++) s2 += st.reversals[j];
+    thr = s2/st.reversals.length;
+  }
+  var best = st.ladder[st.li];
+  var thrTxt = thr ? fmt(thr,0)+'″' : '&lt; '+fmt(st.ladder[st.ladder.length-1],0)+'″ (não houve reversões suficientes)';
+  $('res-title').textContent = 'Estereopsia';
+  $('res-body').innerHTML =
+    '<div class="panel" style="margin:0"><h3>Limiar estimado</h3>'+
+    '<div class="kv"><div><b>'+ (thr?fmt(thr,0)+'″':'—') +'</b><span>média das últimas reversões</span></div>'+
+    '<div><b>'+fmt(best,0)+'″</b><span>último nível alcançado</span></div>'+
+    '<div><b>'+st.hits+'/'+st.trial+'</b><span>acertos</span></div></div></div>';
+  $('res-note').innerHTML = 'Escada 2-desce/1-sobe, parada em '+REVERSALS_STOP+' reversões (limiar = '+thrTxt+'). Distância '+cal.dist+' cm; menor disparidade renderizável neste monitor/distância: '+fmt(pxToArcsec(MIN_SUBPX),0)+'″. Para limiares mais finos, aumente a distância de trabalho e recalibre.';
+  lastSummary = 'ÓRBITA · Estereopsia · '+new Date().toLocaleString('pt-BR')+
+    '\nDistância: '+cal.dist+' cm | Filtro vermelho: '+cal.redEye+
+    '\nLimiar (média últimas reversões): '+(thr?fmt(thr,0)+'″':'indeterminado')+
+    '\nÚltimo nível: '+fmt(best,0)+'″ | Acertos: '+st.hits+'/'+st.trial;
+  saveSession({ t: Date.now(), mode:'ST', thr: thr ? +thr.toFixed(0) : null, trials: st.trial });
+  show('scr-res');
+}
+
+/* ============================================================
+   LOOP
+   ============================================================ */
+function loop(t){
+  if(running){
+    var dt = Math.min(0.05, (t - lastT)/1000);
+    lastT = t;
+    if(mode === 'BO' || mode === 'BI') vergTick(dt);
+    drawScene(t);
+    requestAnimationFrame(loop);
+  }
+}
+function startLoop(){
+  if(!running){ running = true; lastT = performance.now(); requestAnimationFrame(loop); }
+}
+
+/* ---------- overlay de mensagens ---------- */
+var msgAction = null, lastSummary = '';
+function showMsg(title, body, btn){
+  $('msg-title').textContent = title;
+  $('msg-body').textContent = body;
+  $('btn-msg').textContent = btn || 'Continuar';
+  $('msg').classList.remove('hide');
+}
+$('btn-msg').addEventListener('click', function(){
+  audioInit();
+  $('msg').classList.add('hide');
+  if(mode === 'ST'){ newTrial(); startLoop(); }
+  else if(vg){
+    vg.phase = 'up';
+    setVergButtons();
+    sfxStep();
+    startLoop();
+  }
+});
+
+/* ---------- interação do campo ---------- */
+cv.addEventListener('pointerdown', function(ev){
+  if(mode !== 'ST' || !st || st.locked || st.done) return;
+  if(!$('msg').classList.contains('hide')) return;
+  var r = cv.getBoundingClientRect();
+  var x = ev.clientX - r.left, y = ev.clientY - r.top;
+  for(var i=0;i<4;i++){
+    var a = st.anchors[i];
+    var d = Math.hypot(x-a.x, y-a.y);
+    if(d < st.pr*1.7){ stereoAnswer(i); return; }
+  }
+});
+
+/* ---------- botões vergenciais ---------- */
+$('btn-broke').addEventListener('click', function(){ audioInit(); recordBreak(false); });
+$('btn-fused').addEventListener('click', function(){ audioInit(); recordRecovery(false); });
+var SPEEDS = [0.5, 1.0, 2.0], spi = 1;
+$('btn-speed').addEventListener('click', function(){
+  spi = (spi+1) % SPEEDS.length;
+  if(vg) vg.speed = SPEEDS[spi];
+  $('lbl-speed').textContent = fmt(SPEEDS[spi],1)+' Δ/s';
+});
+window.addEventListener('keydown', function(ev){
+  if(!running) return;
+  if(ev.code === 'Space' && vg){
+    ev.preventDefault();
+    if(vg.phase==='up') recordBreak(false);
+    else if(vg.phase==='down') recordRecovery(false);
+  }
+});
+
+$('btn-exit').addEventListener('click', function(){
+  running = false; vg = null; st = null; mode = null;
+  show('scr-home');
+});
+
+/* ============================================================
+   CALIBRAÇÃO — UI
+   ============================================================ */
+var pv = $('cv-prev'), pvx = pv.getContext('2d');
+function drawPreview(){
+  var r = pv.getBoundingClientRect();
+  pv.width = Math.round(r.width * DPR || r.width);
+  pv.height = Math.round(r.height * DPR || r.height);
+  var w = pv.width, h = pv.height;
+  pvx.fillStyle = '#000'; pvx.fillRect(0,0,w,h);
+  pvx.globalCompositeOperation = 'lighter';
+  var rr = h*0.30;
+  pvx.fillStyle = 'rgba(255,0,0,'+cal.gr.toFixed(2)+')';
+  pvx.beginPath(); pvx.arc(w*0.32, h/2, rr, 0, Math.PI*2); pvx.fill();
+  pvx.fillStyle = 'rgba(0,255,255,'+cal.gc.toFixed(2)+')';
+  pvx.beginPath(); pvx.arc(w*0.68, h/2, rr, 0, Math.PI*2); pvx.fill();
+  pvx.globalCompositeOperation = 'source-over';
+}
+function refreshCalibKV(){
+  $('kv-ppcm').textContent = fmt(cal.ppcm,1);
+  /* Δ máx com ~72% da largura da janela */
+  var usable = Math.max(100, (window.innerWidth||800)*0.72);
+  $('kv-maxprism').textContent = fmt(pxToPrism(usable),0)+'Δ';
+  $('kv-minarc').textContent = fmt(pxToArcsec(MIN_SUBPX),0)+'″';
+}
+$('rng-card').addEventListener('input', function(){
+  var px = +this.value;
+  $('cardproxy').style.width = px+'px';
+  cal.ppcm = px / CARD_CM;
+  refreshCalibKV();
+});
+$('inp-dist').addEventListener('input', function(){
+  var v = Math.max(20, Math.min(300, +this.value || 40));
+  cal.dist = v;
+  refreshCalibKV();
+});
+$('rng-gr').addEventListener('input', function(){ cal.gr = (+this.value)/100; drawPreview(); });
+$('rng-gc').addEventListener('input', function(){ cal.gc = (+this.value)/100; drawPreview(); });
+$('seg-redeye').addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if(!b) return;
+  cal.redEye = b.getAttribute('data-v');
+  var bs = this.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i]===b);
+  $('lbl-redeye').textContent = cal.redEye;
+});
+$('btn-calib-save').addEventListener('click', function(){
+  audioInit(); sfxOk();
+  saveCal();
+  refreshChip();
+  show('scr-home');
+});
+$('btn-calib-back').addEventListener('click', function(){ show('scr-home'); });
+$('btn-calib').addEventListener('click', function(){
+  syncCalibUI();
+  show('scr-calib');
+  requestAnimationFrame(drawPreview);
+});
+$('btn-swap-home').addEventListener('click', function(){
+  cal.redEye = (cal.redEye === 'OE') ? 'OD' : 'OE';
+  $('lbl-redeye').textContent = cal.redEye;
+  saveCal();
+  syncCalibUI();
+});
+function syncCalibUI(){
+  $('rng-card').value = Math.round(cal.ppcm * CARD_CM);
+  $('cardproxy').style.width = Math.round(cal.ppcm * CARD_CM)+'px';
+  $('inp-dist').value = cal.dist;
+  $('rng-gr').value = Math.round(cal.gr*100);
+  $('rng-gc').value = Math.round(cal.gc*100);
+  var bs = $('seg-redeye').querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-v')===cal.redEye);
+  $('lbl-redeye').textContent = cal.redEye;
+  refreshCalibKV();
+}
+function refreshChip(){
+  var ch = $('chip-calib');
+  var calibrated = loadedCal;
+  ch.className = 'chip ' + (calibrated ? 'ok' : 'warn');
+  ch.childNodes[ch.childNodes.length-1].textContent = calibrated
+    ? ' Calibrado · '+cal.dist+' cm · '+fmt(cal.ppcm,1)+' px/cm'
+    : ' Calibrar antes de treinar';
+}
+
+/* ---------- home / resultados ---------- */
+$('card-bo').addEventListener('click', function(){ audioInit(); startVergence('BO'); });
+$('card-bi').addEventListener('click', function(){ audioInit(); startVergence('BI'); });
+$('card-st').addEventListener('click', function(){ audioInit(); startStereo(); });
+$('btn-home').addEventListener('click', function(){ show('scr-home'); });
+$('btn-again').addEventListener('click', function(){
+  if(mode === 'ST') startStereo();
+  else if(mode) startVergence(mode);
+  else show('scr-home');
+});
+$('btn-copy').addEventListener('click', function(){
+  var self = this;
+  function done(){ self.textContent = 'Copiado ✓'; setTimeout(function(){ self.textContent = 'Copiar resumo'; }, 1600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastSummary).then(done, function(){ fallbackCopy(); done(); });
+  }else{ fallbackCopy(); done(); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = lastSummary; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------- boot ---------- */
+var loadedCal = loadCal();
+syncCalibUI();
+refreshChip();
+requestAnimationFrame(function(){ resize(); });
+
+/* garante que saved calib marca chip mesmo na primeira gravação */
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ running = false; }
+  else if(mode && !$('msg') .classList.contains('hide')){ /* aguarda overlay */ }
+  else if(mode){ startLoop(); }
+});
+$('btn-calib-save').addEventListener('click', function(){ loadedCal = true; refreshChip(); });
+
+})();
+</script>
+</body>
+</html>
